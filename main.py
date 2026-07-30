@@ -27,7 +27,7 @@ def list_categories():
     return storage.load_categories()
 
 @app.get("/categories/{category_id}", response_model=Category)
-def fet_category(category_id: int):
+def get_category(category_id: int):
     categories = storage.load_categories()
     for cat in categories:
         if cat["id"] == category_id:
