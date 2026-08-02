@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from typing import Optional
 
 import storage
+import webhook
 from models import(
     Category, CategoryCreate, Product, ProductCreate, ProductUpdate, StockAdjust
 )
@@ -60,7 +61,7 @@ def create_product(payload: ProductCreate):
 
     products = storage.load_products()
     new_product = Product(
-        id=storage.get_next_id(Product),
+        id=storage.get_next_id(products),
         **payload.model_dump()
     )
 
@@ -128,6 +129,9 @@ def adjust_stock(product_id:int, payload: StockAdjust):
             p["quantity"] = new_quantity
             products[i] = p
             storage.save_products(products)
+
+            if p["quantity"] <= p ["low stock threshold"]:
+                webhook.notify_low_stock(p)
             return p
         
     raise HTTPException(status_code=404, detail="Product not found")
